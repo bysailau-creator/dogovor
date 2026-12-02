@@ -25,7 +25,8 @@ input::placeholder{color:#94a3b8}
   <p class="text-center text-slate-500 text-sm mb-6">Барлық өрістерді толтырыңыз</p>
   <form id="cForm" class="space-y-4" novalidate>
     <div><label class="block text-sm font-medium mb-1">Келісімшарт № *</label>
-      <input required id="f_num" class="w-full border rounded-lg px-3 py-2" placeholder="000000320"></div>
+      <input required id="f_num" class="w-full border rounded-lg px-3 py-2" placeholder="000000320">
+      <p id="numHint" class="text-xs text-slate-500 mt-1 hidden"></p></div>
     <div><label class="block text-sm font-medium mb-1">Келісімшартқа отырған күн *</label>
       <input required type="date" id="f_date" class="w-full border rounded-lg px-3 py-2"></div>
     <div><label class="block text-sm font-medium mb-1">Клиенттің толық аты-жөні *</label>
@@ -57,6 +58,7 @@ input::placeholder{color:#94a3b8}
     <div class="pt-2 space-y-3">
       <button type="button" id="btnKz" class="w-full bg-blue-600 hover:bg-blue-700 text-white rounded-lg py-3 font-semibold">⬇ Қазақша Word жүктеу (.docx)</button>
       <button type="button" id="btnRu" class="w-full bg-slate-700 hover:bg-slate-800 text-white rounded-lg py-3 font-semibold">⬇ Орысша Word жүктеу (.docx)</button>
+      <button type="button" id="btnNew" class="w-full border border-slate-300 hover:bg-slate-50 text-slate-700 rounded-lg py-3 font-semibold hidden">＋ Жаңа келісімшарт</button>
     </div>
   </form>
 </div>
@@ -202,6 +204,42 @@ const L={
 };
 
 let DATA=null;
+
+/* Shared contract counter (Google Apps Script web app, see apps-script.gs).
+   Empty → the number is typed by hand, as before. */
+const COUNTER_URL='https://script.google.com/macros/s/AKfycbw5cGHLCEZb4_9tZooGr_CRsOBSvvyQWViqXiUdfLDrHtbB_LMjqIyeJFCQM3qVKXtLvw/exec';
+let reservedNum=null;   // number already given to the contract on screen
+
+function numHint(text){const h=document.getElementById('numHint');h.textContent=text;h.classList.toggle('hidden',!text);}
+async function peekNext(){
+  const f=document.getElementById('f_num');
+  f.value='';numHint('Келесі нөмір жүктелуде...');
+  try{
+    const r=await (await fetch(COUNTER_URL)).json();
+    if(!reservedNum){f.value=r.next;numHint('Нөмір автоматты түрде беріледі. Word жүктегенде бекітіледі.');}
+  }catch(e){numHint('Келесі нөмірді алу мүмкін болмады. Интернетті тексеріп, бетті жаңартыңыз.');}
+}
+async function reserveNum(lang){
+  const g=id=>document.getElementById(id).value.trim();
+  const body={num:reservedNum||'',lang,date:g('f_date'),fio:g('f_fio'),sum:g('f_sum'),city:g('f_city'),
+    iin:g('f_iin'),phone:'+'+g('f_phone'),type:document.getElementById('f_type').selectedOptions[0].text,prod:g('f_prod')};
+  const r=await (await fetch(COUNTER_URL,{method:'POST',body:JSON.stringify(body)})).json();
+  if(!r.num)throw new Error(r.error||'нөмір берілмеді');
+  reservedNum=r.num;
+  document.getElementById('f_num').value=r.num;
+  numHint(`№${r.num} осы шартқа бекітілді. Келесі клиент үшін «Жаңа келісімшарт» басыңыз.`);
+  document.getElementById('btnNew').classList.remove('hidden');
+}
+if(COUNTER_URL){
+  const f=document.getElementById('f_num');
+  f.readOnly=true;f.required=false;f.classList.add('bg-slate-100');f.placeholder='автоматты түрде';
+  document.getElementById('btnNew').onclick=()=>{
+    document.getElementById('cForm').reset();reservedNum=null;
+    document.getElementById('btnNew').classList.add('hidden');
+    window.scrollTo({top:0,behavior:'smooth'});peekNext();
+  };
+  peekNext();
+}
 
 function buildData(lang){
   const [y,m,dd]=document.getElementById('f_date').value.split('-').map(Number);
@@ -477,10 +515,14 @@ function wire(btnId,lang){
   const btn=document.getElementById(btnId);
   btn.onclick=async()=>{
     if(!validateForm())return;
-    DATA=buildData(lang);
     const old=btn.textContent;
     btn.disabled=true;btn.textContent='Дайындалуда...';
     try{
+      if(COUNTER_URL){
+        try{await reserveNum(lang);}
+        catch(e){throw new Error('келісімшарт нөмірін алу мүмкін болмады ('+e.message+'). Интернетті тексеріп, қайта басыңыз.');}
+      }
+      DATA=buildData(lang);
       const blob=await makeDocxBlob(DATA);
       await offerDownload(blob,L[lang].file(DATA));
     }catch(err){alert('Қате: '+err.message);}
