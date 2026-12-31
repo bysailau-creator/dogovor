@@ -94,6 +94,8 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);outline-of
 <section>
   <h2>Тапсырыс</h2>
   <fieldset class="f" data-k="dev"><legend>Аппарат түрі және саны</legend><div id="devs"></div><p class="note">Литрін басыңыз. Бірнеше түрін қатар таңдауға болады.</p></fieldset>
+  <fieldset class="f" data-k="price"><legend>1 литр судың бағасы қанша болады?</legend><div class="chips" data-radio="price" data-opts="10 теңге|15 теңге|20 теңге|Басқа"></div>
+    <input type="text" inputmode="numeric" class="more" id="priceOther" aria-label="Басқа баға, теңге" placeholder="Бағасы, теңге" hidden></fieldset>
   <fieldset class="f" data-k="time"><legend>Қаншалықты срочно керек?</legend><div class="chips" data-radio="time" data-opts="1-3 күн|3-7 күн|14-20 күн|Не срочно"></div></fieldset>
   <fieldset class="f" data-k="loc"><legend>Локация</legend><div class="chips" data-radio="loc" data-opts="Дайын|Дайын емес"></div></fieldset>
 </section>
@@ -126,8 +128,8 @@ const LITERS=['60','120'];
 const REGIONS=['г. Астана','г. Алматы','г. Шымкент','Абайская область','Акмолинская область','Актюбинская область','Алматинская область','Атырауская область','Восточно-Казахстанская область','Жамбылская область','Жетысуская область','Западно-Казахстанская область','Карагандинская область','Костанайская область','Кызылординская область','Мангистауская область','Павлодарская область','Северо-Казахстанская область','Туркестанская область','Улытауская область'];
 
 const $=id=>document.getElementById(id), form=$('form');
-const TEXT=['entName','fio','iin','phone','mail','region','city','street','payOther','srcOther','mgr','mphone'];
-const RADIO=['ent','time','loc','pay','src'];
+const TEXT=['entName','fio','iin','phone','mail','region','city','street','priceOther','payOther','srcOther','mgr','mphone'];
+const RADIO=['ent','price','time','loc','pay','src'];
 const DRAFT='papasu_anketa_draft', MGR='papasu_anketa_mgr';
 let count={};                       // "түр|литр" -> саны
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{}}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -177,13 +179,14 @@ function values(){
     region:val('region'),city:val('city'),street:val('street'),fio:val('fio'),dev:devText(),
     iin:iin.length===12?iin:'',mail:!mail?'Почта жоқ':/^\S+@\S+\.\S+$/.test(mail)?mail:'',
     phone:p.length===10?'+7'+p:'',
+    price:(p=>p?`1 литр бағасы: ${p} теңге`:'')(digits(radio('price')==='Басқа'?val('priceOther'):radio('price'))),
     time:time?'Жеткізу: '+time.toLowerCase():'',
     loc:loc?'Локация '+loc.toLowerCase():'',
     pay:pay==='Басқа'?val('payOther'):pay,src:src==='Басқа'?val('srcOther'):src,
     mgr:val('mgr'),mphone:mp.length===10?'+7'+mp:''
   };
 }
-const NAMES={ent:'тіркелу түрі',fio:'аты-жөні',iin:'ИИН',phone:'клиент нөмірі',mail:'почта',region:'облыс',city:'қала',street:'көше',dev:'аппарат',time:'мерзім',loc:'локация',pay:'касса',src:'қайдан келді',mgr:'менеджер аты',mphone:'менеджер нөмірі'};
+const NAMES={ent:'тіркелу түрі',fio:'аты-жөні',iin:'ИИН',phone:'клиент нөмірі',mail:'почта',region:'облыс',city:'қала',street:'көше',dev:'аппарат',price:'1 литр бағасы',time:'мерзім',loc:'локация',pay:'касса',src:'қайдан келді',mgr:'менеджер аты',mphone:'менеджер нөмірі'};
 const HINT={ent:'Түрін таңдаңыз',iin:'ИИН дәл 12 сан болуы керек',phone:'+7 дан кейін 10 сан болуы керек',mphone:'+7 дан кейін 10 сан болуы керек',mail:'Почта қате жазылған',dev:'Аппаратты таңдаңыз'};
 
 function build(v,g){  // g — бос жерге не жазу керек
@@ -199,6 +202,7 @@ function build(v,g){  // g — бос жерге не жазу керек
 8. ${x('phone')}
 9. ${x('time')}
 10. ${x('loc')}
+11. ${x('price')}
 
 📍Менеджер өз тарапынан:
 1. ${x('dev')}
@@ -213,6 +217,7 @@ let tried=false;
 function update(){
   $('entBox').hidden=!['ИП','ТОО'].includes(radio('ent'));
   $('entLabel').textContent=radio('ent')+' реквизиті';
+  $('priceOther').hidden=radio('price')!=='Басқа';
   $('payOther').hidden=radio('pay')!=='Басқа';$('srcOther').hidden=radio('src')!=='Басқа';
   const v=values(),miss=missing(v),m=$('msg');
   m.textContent='';
