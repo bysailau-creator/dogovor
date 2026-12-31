@@ -19,8 +19,10 @@ section+section{margin-top:36px;padding-top:28px;border-top:1px solid #e2e8f0}
 .f>label,.f>legend{display:block;font-weight:600;font-size:15px;margin-bottom:7px;padding:0}
 .opt{font-weight:400;color:var(--mute)}
 input[type=text],input[type=tel],input[type=email],select{width:100%;height:48px;font:inherit;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:10px;padding:0 13px}
-input::placeholder{color:#7b8aa0}
-input:focus,select:focus{outline:2px solid var(--blue);outline-offset:-1px;border-color:var(--blue)}
+textarea{display:block;width:100%;min-height:92px;font:inherit;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:10px;padding:11px 13px;resize:vertical}
+#entBox{margin-top:14px}#entBox label{display:block;font-weight:600;font-size:15px;margin-bottom:7px}
+input::placeholder,textarea::placeholder{color:#7b8aa0}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);outline-offset:-1px;border-color:var(--blue)}
 .tel{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;height:48px}
 .tel:focus-within{outline:2px solid var(--blue);outline-offset:-1px}
 .tel span{padding:0 0 0 13px;font-weight:600}
@@ -76,7 +78,7 @@ input:focus,select:focus{outline:2px solid var(--blue);outline-offset:-1px;borde
   <h2>Клиент</h2>
   <fieldset class="f" data-k="ent"><legend>Тіркелу түрі</legend>
     <div class="chips" data-radio="ent" data-opts="ИП|ТОО|Жеке тұлға"></div>
-    <div class="more" id="entBox"><input type="text" id="entName" aria-label="ИП немесе ТОО атауы" placeholder="Атауы, тырнақшасыз"></div>
+    <div class="more" id="entBox"><label for="entName" id="entLabel">Реквизиті</label><textarea id="entName" rows="3" placeholder="Атауы, БИН, ИИК, банк"></textarea><p class="note" id="entNote">Дайын болмаса, бос қалдырыңыз: «в процессе» деп жазылады.</p></div>
   </fieldset>
   <div class="f" data-k="fio"><label for="fio">Аты-жөні</label><input type="text" id="fio" placeholder="Тегі Аты Әкесінің аты"></div>
   <div class="f" data-k="iin"><label for="iin">ИИН / БИН</label><input type="text" inputmode="numeric" id="iin" placeholder="12 сан"><p class="note" id="iinNote" hidden></p></div>
@@ -168,10 +170,10 @@ const devList=()=>DEVICES.flatMap(t=>LITERS.filter(l=>count[t+'|'+l]).map(l=>({t
 const devText=()=>devList().map(d=>`${d.t} ${d.l}л, ${d.n} дана`).join('; ');
 
 function values(){
-  const ent=radio('ent'),name=val('entName').replace(/[«»"“”]/g,'').replace(/^(ИП|ТОО)\s+/i,''),iin=digits(val('iin')),p=phone10(val('phone')),mp=phone10(val('mphone')),mail=val('mail');
+  const ent=radio('ent'),req=$('entName').value.split('\n').map(x=>x.trim().replace(/\s+/g,' ')).filter(Boolean).join('\n'),iin=digits(val('iin')),p=phone10(val('phone')),mp=phone10(val('mphone')),mail=val('mail');
   const pay=radio('pay'),src=radio('src'),loc=radio('loc'),time=radio('time');
   return{
-    ent:ent==='Жеке тұлға'?'Жеке тұлға':ent&&name?`${ent} “${name}”`:'',
+    ent:!ent||ent==='Жеке тұлға'?ent:!req?`${ent} реквизит: в процессе`:/^(ИП|ТОО)(?=[\s:«"“])/i.test(req)?req:`${ent} ${req}`,
     region:val('region'),city:val('city'),street:val('street'),fio:val('fio'),dev:devText(),
     iin:iin.length===12?iin:'',mail:!mail?'Почта жоқ':/^\S+@\S+\.\S+$/.test(mail)?mail:'',
     phone:p.length===10?'+7'+p:'',
@@ -182,7 +184,7 @@ function values(){
   };
 }
 const NAMES={ent:'тіркелу түрі',fio:'аты-жөні',iin:'ИИН',phone:'клиент нөмірі',mail:'почта',region:'облыс',city:'қала',street:'көше',dev:'аппарат',time:'мерзім',loc:'локация',pay:'касса',src:'қайдан келді',mgr:'менеджер аты',mphone:'менеджер нөмірі'};
-const HINT={ent:'Түрін таңдап, атауын жазыңыз',iin:'ИИН дәл 12 сан болуы керек',phone:'+7 дан кейін 10 сан болуы керек',mphone:'+7 дан кейін 10 сан болуы керек',mail:'Почта қате жазылған',dev:'Аппаратты таңдаңыз'};
+const HINT={ent:'Түрін таңдаңыз',iin:'ИИН дәл 12 сан болуы керек',phone:'+7 дан кейін 10 сан болуы керек',mphone:'+7 дан кейін 10 сан болуы керек',mail:'Почта қате жазылған',dev:'Аппаратты таңдаңыз'};
 
 function build(v,g){  // g — бос жерге не жазу керек
   const x=k=>v[k]||g(k);
@@ -210,6 +212,7 @@ let tried=false;
 
 function update(){
   $('entBox').hidden=!['ИП','ТОО'].includes(radio('ent'));
+  $('entLabel').textContent=radio('ent')+' реквизиті';
   $('payOther').hidden=radio('pay')!=='Басқа';$('srcOther').hidden=radio('src')!=='Басқа';
   const v=values(),miss=missing(v),m=$('msg');
   m.textContent='';
