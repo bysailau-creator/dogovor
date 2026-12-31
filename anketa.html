@@ -103,6 +103,8 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);outline-of
   <h2>Менеджер</h2>
   <fieldset class="f" data-k="pay"><legend>Қай кассаға төледі?</legend><div class="chips" data-radio="pay" data-opts="ИП Байсайлау Каспи|ИП Сағындық Каспи|ИП Байсайлау Халық|Наличка|Басқа"></div>
     <input type="text" class="more" id="payOther" aria-label="Басқа касса" placeholder="Қай касса екенін жазыңыз" hidden></fieldset>
+  <fieldset class="f" data-k="debt"><legend>Доплатасы бар ма?</legend><div class="chips" data-radio="debt" data-opts="Жоқ|Бар"></div>
+    <div class="more" id="debtBox" hidden><input type="text" inputmode="numeric" id="debtSum" aria-label="Доплата сомасы, теңге" placeholder="Қанша қалды, теңге"><p class="note">Сомасы белгісіз болса, бос қалдырыңыз.</p></div></fieldset>
   <fieldset class="f" data-k="src"><legend>Клиент қайдан келді?</legend><div class="chips" data-radio="src" data-opts="Инстаграм|ТикТок|Вебинар|OLX|Таныс арқылы|Басқа"></div>
     <input type="text" class="more" id="srcOther" aria-label="Басқа көз" placeholder="Қайдан келгенін жазыңыз" hidden></fieldset>
   <div class="f" data-k="mgr"><label for="mgr">Менеджердің аты-жөні</label><input type="text" id="mgr" placeholder="Тегі Аты"></div>
@@ -128,8 +130,8 @@ const LITERS=['60','120'];
 const REGIONS=['г. Астана','г. Алматы','г. Шымкент','Абайская область','Акмолинская область','Актюбинская область','Алматинская область','Атырауская область','Восточно-Казахстанская область','Жамбылская область','Жетысуская область','Западно-Казахстанская область','Карагандинская область','Костанайская область','Кызылординская область','Мангистауская область','Павлодарская область','Северо-Казахстанская область','Туркестанская область','Улытауская область'];
 
 const $=id=>document.getElementById(id), form=$('form');
-const TEXT=['entName','fio','iin','phone','mail','region','city','street','priceOther','payOther','srcOther','mgr','mphone'];
-const RADIO=['ent','price','time','loc','pay','src'];
+const TEXT=['entName','fio','iin','phone','mail','region','city','street','priceOther','payOther','debtSum','srcOther','mgr','mphone'];
+const RADIO=['ent','price','time','loc','pay','debt','src'];
 const DRAFT='papasu_anketa_draft', MGR='papasu_anketa_mgr';
 let count={};                       // "түр|литр" -> саны
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{}}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -171,7 +173,9 @@ function drawDevs(){
 const devList=()=>DEVICES.flatMap(t=>LITERS.filter(l=>count[t+'|'+l]).map(l=>({t,l,n:count[t+'|'+l]})));
 const devText=()=>devList().map(d=>`${d.t} ${d.l}л, ${d.n} дана`).join('; ');
 
+const money=s=>s.replace(/\B(?=(\d{3})+$)/g,' ');
 function values(){
+  const sum=digits(val('debtSum')).replace(/^0+/,'');
   const ent=radio('ent'),req=$('entName').value.split('\n').map(x=>x.trim().replace(/\s+/g,' ')).filter(Boolean).join('\n'),iin=digits(val('iin')),p=phone10(val('phone')),mp=phone10(val('mphone')),mail=val('mail');
   const pay=radio('pay'),src=radio('src'),loc=radio('loc'),time=radio('time');
   return{
@@ -179,6 +183,7 @@ function values(){
     region:val('region'),city:val('city'),street:val('street'),fio:val('fio'),dev:devText(),
     iin:iin.length===12?iin:'',mail:!mail?'Почта жоқ':/^\S+@\S+\.\S+$/.test(mail)?mail:'',
     phone:p.length===10?'+7'+p:'',
+    debt:(d=>!d?'':d==='Жоқ'?'Доплата жоқ':'Доплата бар'+(sum?`: ${money(sum)} теңге`:''))(radio('debt')),
     price:(p=>p?`1 литр бағасы: ${p} теңге`:'')(digits(radio('price')==='Басқа'?val('priceOther'):radio('price'))),
     time:time?'Жеткізу: '+time.toLowerCase():'',
     loc:loc?'Локация '+loc.toLowerCase():'',
@@ -186,7 +191,7 @@ function values(){
     mgr:val('mgr'),mphone:mp.length===10?'+7'+mp:''
   };
 }
-const NAMES={ent:'тіркелу түрі',fio:'аты-жөні',iin:'ИИН',phone:'клиент нөмірі',mail:'почта',region:'облыс',city:'қала',street:'көше',dev:'аппарат',price:'1 литр бағасы',time:'мерзім',loc:'локация',pay:'касса',src:'қайдан келді',mgr:'менеджер аты',mphone:'менеджер нөмірі'};
+const NAMES={ent:'тіркелу түрі',fio:'аты-жөні',iin:'ИИН',phone:'клиент нөмірі',mail:'почта',region:'облыс',city:'қала',street:'көше',dev:'аппарат',price:'1 литр бағасы',time:'мерзім',loc:'локация',pay:'касса',debt:'доплата',src:'қайдан келді',mgr:'менеджер аты',mphone:'менеджер нөмірі'};
 const HINT={ent:'Түрін таңдаңыз',iin:'ИИН дәл 12 сан болуы керек',phone:'+7 дан кейін 10 сан болуы керек',mphone:'+7 дан кейін 10 сан болуы керек',mail:'Почта қате жазылған',dev:'Аппаратты таңдаңыз'};
 
 function build(v,g){  // g — бос жерге не жазу керек
@@ -207,8 +212,9 @@ function build(v,g){  // g — бос жерге не жазу керек
 📍Менеджер өз тарапынан:
 1. ${x('dev')}
 2. ${x('pay')}
-3. ${x('src')}
-4. ${x('mgr')}
+3. ${x('debt')}
+4. ${x('src')}
+5. ${x('mgr')}
 ${x('mphone')}`;
 }
 const missing=v=>Object.keys(NAMES).filter(k=>!v[k]);
@@ -218,6 +224,7 @@ function update(){
   $('entBox').hidden=!['ИП','ТОО'].includes(radio('ent'));
   $('entLabel').textContent=radio('ent')+' реквизиті';
   $('priceOther').hidden=radio('price')!=='Басқа';
+  $('debtBox').hidden=radio('debt')!=='Бар';
   $('payOther').hidden=radio('pay')!=='Басқа';$('srcOther').hidden=radio('src')!=='Басқа';
   const v=values(),miss=missing(v),m=$('msg');
   m.textContent='';
@@ -267,6 +274,7 @@ $('reset').onclick=()=>{
   e.addEventListener('input',()=>{if(e.selectionStart===e.value.length)e.value=fmtPhone(phone10(e.value));});
   e.addEventListener('blur',()=>{e.value=fmtPhone(phone10(e.value));update();});});
 $('iin').addEventListener('input',e=>{const c=digits(e.target.value).slice(0,12);if(c!==e.target.value)e.target.value=c;});
+$('debtSum').addEventListener('input',e=>{const t=e.target;if(t.selectionStart===t.value.length)t.value=money(digits(t.value).slice(0,9));});
 form.addEventListener('input',update);form.addEventListener('change',update);form.addEventListener('submit',e=>e.preventDefault());
 
 const d=store.get(DRAFT);TEXT.forEach(i=>{if(d[i])$(i).value=d[i];});
