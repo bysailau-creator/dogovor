@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Клиент анкетасы — PAPA SU</title>
+<style>
+:root{--blue:#2563eb;--blue-d:#1d4ed8;--tint:#eff6ff;--ink:#0f172a;--mute:#5b6b82;--line:#cbd5e1;--red:#dc2626;color-scheme:light}
+*{box-sizing:border-box}
+html{scroll-padding:24px 0 130px}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:1040px;margin:0 auto;padding:calc(28px + env(safe-area-inset-top)) 16px calc(140px + env(safe-area-inset-bottom))}
+h1{font-size:25px;line-height:1.2;margin:0 0 4px}
+.sub{color:var(--mute);margin:0 0 28px}
+h2{font-size:19px;margin:0 0 16px}
+section+section{margin-top:36px;padding-top:28px;border-top:1px solid #e2e8f0}
+.f{border:0;margin:0 0 20px;padding:0;min-width:0}
+.f>label,.f>legend{display:block;font-weight:600;font-size:15px;margin-bottom:7px;padding:0}
+.opt{font-weight:400;color:var(--mute)}
+input[type=text],input[type=tel],input[type=email],select{width:100%;height:48px;font:inherit;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:10px;padding:0 13px}
+input::placeholder{color:#7b8aa0}
+input:focus,select:focus{outline:2px solid var(--blue);outline-offset:-1px;border-color:var(--blue)}
+.tel{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;height:48px}
+.tel:focus-within{outline:2px solid var(--blue);outline-offset:-1px}
+.tel span{padding:0 0 0 13px;font-weight:600}
+.tel input{border:0;height:44px;padding-left:7px;background:transparent}
+.tel input:focus{outline:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{position:relative;cursor:pointer}
+.chips input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.chips span{display:flex;align-items:center;min-height:46px;padding:8px 15px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.chips input:checked+span{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+.chips input:focus-visible+span{outline:3px solid #93c5fd;outline-offset:1px}
+.more{margin-top:8px}
+.dev{display:grid;grid-template-columns:minmax(0,1fr) 104px 104px;gap:8px;align-items:center;margin-bottom:8px}
+.dev b{font-weight:500;line-height:1.25}
+.cell{height:48px;border:1px solid var(--line);border-radius:10px;display:flex;overflow:hidden;background:#fff}
+.cell button{flex:1;min-width:0;border:0;background:none;font:inherit;color:inherit;cursor:pointer;padding:0;white-space:nowrap}
+.cell button:focus-visible{outline:3px solid #93c5fd;outline-offset:-3px}
+.cell.on{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+.cell.on button{font-size:21px}
+.cell.on i{font-style:normal;align-self:center;min-width:20px;text-align:center}
+.note{font-size:14px;color:var(--mute);margin:6px 0 0}
+.err{font-size:14px;color:var(--red);margin:6px 0 0}
+.bad input[type=text],.bad input[type=tel],.bad select,.bad .tel,.bad .chips span,.bad .cell{border-color:var(--red)}
+.bad .tel input{border:0}
+[hidden]{display:none!important}
+.msg{background:#e7f8dc;border-radius:12px;padding:14px 16px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.5}
+.msg u{text-decoration:none;color:#64748b}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #e2e8f0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));z-index:5}
+.bar>div{max-width:1008px;margin:0 auto}
+#stat{font-size:14px;color:var(--mute);margin:0 0 7px;min-height:20px}
+#stat.ok{color:#15803d;font-weight:600}#stat.no{color:var(--red);font-weight:600}
+.btns{display:flex;gap:8px}
+.btn{height:50px;border-radius:10px;border:1px solid var(--blue);font:inherit;font-weight:600;cursor:pointer;padding:0 16px;white-space:nowrap}
+.btn:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}
+.pri{background:var(--blue);color:#fff;flex:1}.pri:hover{background:var(--blue-d)}
+.sec{background:#fff;color:var(--blue-d);flex:1}.sec:hover{background:var(--tint)}
+.new{margin-top:16px;width:100%;border-color:var(--line);background:#fff;color:#334155}
+@media(min-width:900px){
+ .cols{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:56px;align-items:start}
+ .cols aside{position:sticky;top:28px;margin:0;padding:0;border:0}
+}
+@media(max-width:899px){aside{margin-top:36px;padding-top:28px;border-top:1px solid #e2e8f0}}
+@media(max-width:380px){.dev{grid-template-columns:minmax(0,1fr) 88px 88px}.btn{padding:0 10px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Клиент анкетасы</h1>
+<p class="sub">Таңдап, толтырыңыз. Дайын хабарлама өзі жиналады.</p>
+<div class="cols">
+<form id="form" autocomplete="off" novalidate>
+<section>
+  <h2>Клиент</h2>
+  <fieldset class="f" data-k="ent"><legend>Тіркелу түрі</legend>
+    <div class="chips" data-radio="ent" data-opts="ИП|ТОО|Жеке тұлға"></div>
+    <div class="more" id="entBox"><input type="text" id="entName" aria-label="ИП немесе ТОО атауы" placeholder="Атауы, тырнақшасыз"></div>
+  </fieldset>
+  <div class="f" data-k="fio"><label for="fio">Аты-жөні</label><input type="text" id="fio" placeholder="Тегі Аты Әкесінің аты"></div>
+  <div class="f" data-k="iin"><label for="iin">ИИН / БИН</label><input type="text" inputmode="numeric" id="iin" placeholder="12 сан"><p class="note" id="iinNote" hidden></p></div>
+  <div class="f" data-k="phone"><label for="phone">Клиенттің нөмірі</label><div class="tel"><span>+7</span><input type="tel" id="phone" placeholder="700 000 00 00"></div></div>
+  <div class="f" data-k="mail"><label for="mail">Почта <span class="opt">(болмаса, бос қалдырыңыз)</span></label><input type="email" id="mail" autocapitalize="off" placeholder="name@mail.ru"></div>
+</section>
+<section>
+  <h2>Мекенжай</h2>
+  <div class="f" data-k="region"><label for="region">Облыс</label><select id="region"><option value="">Таңдаңыз</option></select></div>
+  <div class="f" data-k="city"><label for="city">Қала, аудан немесе ауыл</label><input type="text" id="city" placeholder="г. Кызылорда, п. Тасбугет"></div>
+  <div class="f" data-k="street"><label for="street">Көше, үй</label><input type="text" id="street" placeholder="Абай көшесі, 10"></div>
+</section>
+<section>
+  <h2>Тапсырыс</h2>
+  <fieldset class="f" data-k="dev"><legend>Аппарат түрі және саны</legend><div id="devs"></div><p class="note">Литрін басыңыз. Бірнеше түрін қатар таңдауға болады.</p></fieldset>
+  <fieldset class="f" data-k="time"><legend>Қаншалықты срочно керек?</legend><div class="chips" data-radio="time" data-opts="1-3 күн|3-7 күн|14-20 күн|Не срочно"></div></fieldset>
+  <fieldset class="f" data-k="loc"><legend>Локация</legend><div class="chips" data-radio="loc" data-opts="Дайын|Дайын емес"></div></fieldset>
+</section>
+<section>
+  <h2>Менеджер</h2>
+  <fieldset class="f" data-k="pay"><legend>Қай кассаға төледі?</legend><div class="chips" data-radio="pay" data-opts="ИП Байсайлау Каспи|ИП Сағындық Каспи|ИП Байсайлау Халық|Наличка|Басқа"></div>
+    <input type="text" class="more" id="payOther" aria-label="Басқа касса" placeholder="Қай касса екенін жазыңыз" hidden></fieldset>
+  <fieldset class="f" data-k="src"><legend>Клиент қайдан келді?</legend><div class="chips" data-radio="src" data-opts="Инстаграм|ТикТок|Вебинар|OLX|Таныс арқылы|Басқа"></div>
+    <input type="text" class="more" id="srcOther" aria-label="Басқа көз" placeholder="Қайдан келгенін жазыңыз" hidden></fieldset>
+  <div class="f" data-k="mgr"><label for="mgr">Менеджердің аты-жөні</label><input type="text" id="mgr" placeholder="Тегі Аты"></div>
+  <div class="f" data-k="mphone"><label for="mphone">Менеджердің нөмірі</label><div class="tel"><span>+7</span><input type="tel" id="mphone" placeholder="700 000 00 00"></div><p class="note">Атыңыз бен нөміріңіз осы телефонда сақталады, келесіде қайта жазбайсыз.</p></div>
+</section>
+</form>
+<aside>
+  <h2>Дайын хабарлама</h2>
+  <div class="msg" id="msg"></div>
+  <button type="button" class="btn new" id="reset">Жаңа анкета бастау</button>
+</aside>
+</div>
+</div>
+<div class="bar"><div><p id="stat" role="status"></p><div class="btns">
+  <button type="button" class="btn pri" id="copy">Көшіру</button>
+  <button type="button" class="btn sec" id="send">WhatsApp-қа жіберу</button>
+</div></div></div>
+
+<script>
+/* ===== Таңдауларды осы жерден өзгертуге болады (кассалар, көздер, мерзімдер жоғарыдағы data-opts ішінде) ===== */
+const DEVICES=['Помещение','Уличный көк напольный','Уличный навесной'];
+const LITERS=['60','120'];
+const REGIONS=['г. Астана','г. Алматы','г. Шымкент','Абайская область','Акмолинская область','Актюбинская область','Алматинская область','Атырауская область','Восточно-Казахстанская область','Жамбылская область','Жетысуская область','Западно-Казахстанская область','Карагандинская область','Костанайская область','Кызылординская область','Мангистауская область','Павлодарская область','Северо-Казахстанская область','Туркестанская область','Улытауская область'];
+
+const $=id=>document.getElementById(id), form=$('form');
+const TEXT=['entName','fio','iin','phone','mail','region','city','street','payOther','srcOther','mgr','mphone'];
+const RADIO=['ent','time','loc','pay','src'];
+const DRAFT='papasu_anketa_draft', MGR='papasu_anketa_mgr';
+let count={};                       // "түр|литр" -> саны
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{}}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+
+REGIONS.forEach(r=>$('region').add(new Option(r,r)));
+document.querySelectorAll('[data-radio]').forEach(box=>box.dataset.opts.split('|').forEach(o=>{
+  const l=document.createElement('label'),i=document.createElement('input'),s=document.createElement('span');
+  i.type='radio';i.name=box.dataset.radio;i.value=o;s.textContent=o;l.append(i,s);box.append(l);
+}));
+const radio=n=>(form.querySelector(`input[name=${n}]:checked`)||{}).value||'';
+const val=id=>$(id).value.trim().replace(/\s+/g,' ');
+const digits=s=>s.replace(/\D/g,'');
+/* 8777…, +7777…, 777… — бәрі 10 санға келеді */
+function phone10(s){let d=digits(s);if(d[0]==='8'||(d[0]==='7'&&d.length>10))d=d.slice(1);return d.slice(0,10);}
+const fmtPhone=d=>[d.slice(0,3),d.slice(3,6),d.slice(6,8),d.slice(8,10)].filter(Boolean).join(' ');
+function iinOk(s){
+  const a=[...s].map(Number),sum=w=>w.reduce((t,x,i)=>t+x*a[i],0)%11;
+  let c=sum([1,2,3,4,5,6,7,8,9,10,11]);if(c===10)c=sum([3,4,5,6,7,8,9,10,11,1,2]);
+  return c<10&&c===a[11];
+}
+
+function drawDevs(){
+  const box=$('devs');box.textContent='';
+  DEVICES.forEach(t=>{
+    const row=document.createElement('div');row.className='dev';
+    const b=document.createElement('b');b.textContent=t;row.append(b);
+    LITERS.forEach(l=>{
+      const k=t+'|'+l,n=count[k]||0,c=document.createElement('div');c.className='cell'+(n?' on':'');
+      const btn=(txt,label,d)=>{const x=document.createElement('button');x.type='button';x.textContent=txt;x.setAttribute('aria-label',`${t} ${l} л: ${label}`);x.dataset.b=k+d;
+        x.onclick=()=>{count[k]=Math.max(0,(count[k]||0)+d);if(!count[k])delete count[k];drawDevs();update();const f=[...box.querySelectorAll('button')].find(e=>e.dataset.b===k+d)||[...box.querySelectorAll('button')].find(e=>e.dataset.b===k+1);if(f)f.focus({preventScroll:true});};return x;};
+      if(n){const i=document.createElement('i');i.textContent=n;c.append(btn('−','азайту',-1),i,btn('+','қосу',1));}
+      else c.append(btn(l+' л','таңдау',1));
+      row.append(c);
+    });
+    box.append(row);
+  });
+  if(Object.keys(count).length){const p=document.createElement('p');p.className='note';p.textContent='Таңдалды: '+devText();box.append(p);}
+}
+const devList=()=>DEVICES.flatMap(t=>LITERS.filter(l=>count[t+'|'+l]).map(l=>({t,l,n:count[t+'|'+l]})));
+const devText=()=>devList().map(d=>`${d.t} ${d.l}л, ${d.n} дана`).join('; ');
+
+function values(){
+  const ent=radio('ent'),name=val('entName').replace(/[«»"“”]/g,'').replace(/^(ИП|ТОО)\s+/i,''),iin=digits(val('iin')),p=phone10(val('phone')),mp=phone10(val('mphone')),mail=val('mail');
+  const pay=radio('pay'),src=radio('src'),loc=radio('loc'),time=radio('time');
+  return{
+    ent:ent==='Жеке тұлға'?'Жеке тұлға':ent&&name?`${ent} “${name}”`:'',
+    region:val('region'),city:val('city'),street:val('street'),fio:val('fio'),dev:devText(),
+    iin:iin.length===12?iin:'',mail:!mail?'Почта жоқ':/^\S+@\S+\.\S+$/.test(mail)?mail:'',
+    phone:p.length===10?'+7'+p:'',
+    time:time?'Жеткізу: '+time.toLowerCase():'',
+    loc:loc?'Локация '+loc.toLowerCase():'',
+    pay:pay==='Басқа'?val('payOther'):pay,src:src==='Басқа'?val('srcOther'):src,
+    mgr:val('mgr'),mphone:mp.length===10?'+7'+mp:''
+  };
+}
+const NAMES={ent:'тіркелу түрі',fio:'аты-жөні',iin:'ИИН',phone:'клиент нөмірі',mail:'почта',region:'облыс',city:'қала',street:'көше',dev:'аппарат',time:'мерзім',loc:'локация',pay:'касса',src:'қайдан келді',mgr:'менеджер аты',mphone:'менеджер нөмірі'};
+const HINT={ent:'Түрін таңдап, атауын жазыңыз',iin:'ИИН дәл 12 сан болуы керек',phone:'+7 дан кейін 10 сан болуы керек',mphone:'+7 дан кейін 10 сан болуы керек',mail:'Почта қате жазылған',dev:'Аппаратты таңдаңыз'};
+
+function build(v,g){  // g — бос жерге не жазу керек
+  const x=k=>v[k]||g(k);
+  return `📌Данный для регистраций:
+1. ${x('ent')}
+2. ${x('region')}
+3. ${x('city')}, ${x('street')}
+4. ${x('fio')}
+5. ${x('dev')}
+6. ${x('iin')}
+7. ${x('mail')}
+8. ${x('phone')}
+9. ${x('time')}
+10. ${x('loc')}
+
+📍Менеджер өз тарапынан:
+1. ${x('dev')}
+2. ${x('pay')}
+3. ${x('src')}
+4. ${x('mgr')}
+${x('mphone')}`;
+}
+const missing=v=>Object.keys(NAMES).filter(k=>!v[k]);
+let tried=false;
+
+function update(){
+  $('entBox').hidden=!['ИП','ТОО'].includes(radio('ent'));
+  $('payOther').hidden=radio('pay')!=='Басқа';$('srcOther').hidden=radio('src')!=='Басқа';
+  const v=values(),miss=missing(v),m=$('msg');
+  m.textContent='';
+  build(v,k=>`\u0001${NAMES[k]}\u0001`).split('\u0001').forEach((s,i)=>{if(i%2){const u=document.createElement('u');u.textContent='['+s+']';m.append(u);}else m.append(s);});
+  const n=$('iinNote');n.hidden=!(v.iin&&!iinOk(v.iin));n.textContent='ИИН-де қате болуы мүмкін, сандарын қайта тексеріңіз.';
+  document.querySelectorAll('[data-k]').forEach(f=>{
+    const bad=tried&&miss.includes(f.dataset.k);f.classList.toggle('bad',bad);
+    let e=f.querySelector('.err');
+    if(bad&&!e){e=document.createElement('p');e.className='err';f.append(e);}
+    if(e){e.hidden=!bad;e.textContent=HINT[f.dataset.k]||'Осы жерді толтырыңыз';}
+  });
+  const all=Object.keys(NAMES).length;
+  stat(miss.length?`Толтырылды: ${all-miss.length} / ${all}`:'Бәрі толды, жіберуге дайын',miss.length?'':'ok');
+  const d={count};TEXT.forEach(i=>d[i]=$(i).value);RADIO.forEach(r=>d[r]=radio(r));
+  store.set(DRAFT,d);store.set(MGR,{mgr:$('mgr').value,mphone:$('mphone').value});
+}
+function stat(t,c){$('stat').textContent=t;$('stat').className=c||'';}
+function ready(){
+  tried=true;update();const v=values(),miss=missing(v);
+  if(!miss.length)return build(v,()=>'');
+  const first=[...document.querySelectorAll('[data-k]')].find(f=>miss.includes(f.dataset.k));
+  first.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});
+  stat('Толмаған: '+miss.map(k=>NAMES[k]).join(', '),'no');return null;
+}
+async function copyText(t){
+  try{await navigator.clipboard.writeText(t);return true;}catch(e){}
+  const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;top:0;opacity:0';document.body.append(a);a.select();
+  let ok=false;try{ok=document.execCommand('copy');}catch(e){}a.remove();return ok;
+}
+const FAIL='Көшірілмеді. Хабарламаны басып тұрып, қолмен көшіріңіз.';
+$('copy').onclick=async()=>{const t=ready();if(!t)return;const ok=await copyText(t);stat(ok?'Көшірілді. WhatsApp-қа қоя салыңыз.':FAIL,ok?'ok':'no');};
+$('send').onclick=async()=>{
+  const t=ready();if(!t)return;
+  if(navigator.share&&matchMedia('(pointer: coarse)').matches){
+    try{await navigator.share({text:t});return;}catch(e){if(e.name==='AbortError')return;}
+  }
+  const w=window.open('https://web.whatsapp.com/','_blank');if(w)w.opener=null;
+  const ok=await copyText(t);
+  stat(ok?'Көшірілді. WhatsApp-та чатты ашып, қоя салыңыз.':FAIL,ok?'ok':'no');
+};
+$('reset').onclick=()=>{
+  if(!confirm('Клиент деректері өшеді. Жаңа анкета бастаймыз ба?'))return;
+  const m=[$('mgr').value,$('mphone').value];form.reset();[$('mgr').value,$('mphone').value]=m;
+  count={};tried=false;drawDevs();update();scrollTo({top:0});
+};
+['phone','mphone'].forEach(id=>{const e=$(id);
+  e.addEventListener('input',()=>{if(e.selectionStart===e.value.length)e.value=fmtPhone(phone10(e.value));});
+  e.addEventListener('blur',()=>{e.value=fmtPhone(phone10(e.value));update();});});
+$('iin').addEventListener('input',e=>{const c=digits(e.target.value).slice(0,12);if(c!==e.target.value)e.target.value=c;});
+form.addEventListener('input',update);form.addEventListener('change',update);form.addEventListener('submit',e=>e.preventDefault());
+
+const d=store.get(DRAFT);TEXT.forEach(i=>{if(d[i])$(i).value=d[i];});
+RADIO.forEach(r=>form.querySelectorAll(`input[name=${r}]`).forEach(i=>i.checked=i.value===d[r]));
+count=d.count||{};const mg=store.get(MGR);['mgr','mphone'].forEach(i=>{if(!$(i).value&&mg[i])$(i).value=mg[i];});
+drawDevs();update();
+</script>
+</body>
+</html>
