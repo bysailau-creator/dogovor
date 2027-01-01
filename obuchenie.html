@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Аппарат бойынша обучение</title>
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<style>
+:root{--blue:#2563eb;--red:#dc2626;--ink:#0f172a;--mute:#5b6b82;--line:#cbd5e1;--ok:#15803d;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:960px;margin:0 auto;padding:calc(24px + env(safe-area-inset-top)) 16px calc(48px + env(safe-area-inset-bottom))}
+[hidden]{display:none!important}
+h1{font-size:28px;line-height:1.15;margin:0 0 6px}h2{font-size:22px;line-height:1.2;margin:0 0 14px}p{margin:0 0 12px}
+.mute{color:var(--mute)}
+header{display:flex;align-items:center;gap:16px;margin-bottom:24px}header p{margin:0}header img{flex:none}
+button,input{font:inherit}
+.b{display:block;width:100%;min-height:54px;border:0;border-radius:12px;background:var(--blue);color:#fff;font-weight:700;font-size:18px;padding:12px 18px;cursor:pointer}
+.b:disabled{background:#e2e8f0;color:#64748b;cursor:default}
+.b.w{background:#fff;color:var(--blue);border:1.5px solid var(--blue)}
+.back{border:0;background:none;color:var(--blue);font-weight:600;padding:10px 0;margin:-10px 0 8px;cursor:pointer;min-height:44px}
+:focus-visible{outline:3px solid #0f172a;outline-offset:3px}
+#reg{max-width:460px}
+#reg label{display:block;font-weight:600;margin-bottom:16px}
+#reg input{width:100%;height:52px;margin-top:6px;border:1px solid var(--line);border-radius:10px;padding:0 14px;font-size:18px}
+.err{color:var(--red);font-weight:600}
+/* сабақтар */
+#cards{display:grid;gap:14px}
+.card{display:flex;align-items:center;gap:18px;width:100%;text-align:left;border:0;border-radius:18px;padding:18px;color:#fff;cursor:pointer;background:var(--c)}
+.card img{width:112px;height:150px;object-fit:contain;flex:none;filter:drop-shadow(0 8px 10px #0005)}
+.card b{display:block;font-size:23px;line-height:1.15;margin-bottom:6px}
+.card i{display:block;font-style:normal;font-size:16px}
+.card em{display:inline-block;font-style:normal;font-weight:700;font-size:15px;background:#fff;color:var(--c);border-radius:7px;padding:3px 10px;margin-top:12px}
+.card em.ok{color:var(--ok)}
+#fin{background:var(--ok);color:#fff;border-radius:18px;padding:22px;margin-bottom:18px}#fin b{display:block;font-size:24px;line-height:1.2;margin-bottom:6px}#fin p{margin:0}
+/* сабақ */
+section{margin-bottom:36px}
+.vid{position:relative;aspect-ratio:16/9;background:#0f172a;border-radius:14px;overflow:hidden}.vid iframe,.vid>div{position:absolute;inset:0;width:100%;height:100%;border:0}
+.pr{height:10px;border-radius:5px;background:#e2e8f0;margin:14px 0 6px;overflow:hidden}.pr i{display:block;height:100%;background:var(--ok);width:0}
+.ph{margin:0 0 26px}
+.pic{position:relative;border:1px solid #e2e8f0;border-radius:14px;overflow:hidden}.pic img{display:block;width:100%;height:auto}
+.dot{position:absolute;width:36px;height:36px;margin:-18px 0 0 -18px;border:0;background:none;padding:0;cursor:pointer}
+.dot span{display:grid;place-items:center;width:26px;height:26px;margin:5px;border-radius:50%;background:var(--red);color:#fff;font-weight:700;font-size:14px;border:2px solid #fff;box-shadow:0 2px 6px #0006}
+.dot.on span{background:var(--blue);transform:scale(1.25)}
+.ph h3{font-size:18px;margin:0 0 10px}
+.ph ol{margin:12px 0 0;padding:0;list-style:none}
+.ph li{display:flex;gap:10px;padding:7px 8px;border-radius:10px;cursor:pointer}.ph li.on{background:#dbeafe}
+.ph li span{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--red);color:#fff;font-weight:700;font-size:14px}.ph li.on span{background:var(--blue)}
+/* тест */
+#q h3{font-size:21px;line-height:1.3;margin:6px 0 16px}
+.o{display:block;width:100%;text-align:left;min-height:56px;margin-bottom:10px;padding:13px 16px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);cursor:pointer}
+.o.y{border-color:var(--ok);background:#dcfce7;font-weight:700}.o.n{border-color:var(--red);background:#fee2e2}.o:disabled{cursor:default;opacity:1;color:var(--ink)}
+.why{border-radius:12px;background:#f1f5f9;padding:14px 16px;margin:14px 0}.why p{margin:0}
+.why button{border:0;background:none;color:var(--blue);font-weight:700;padding:10px 0 2px;min-height:40px;cursor:pointer}
+.big{font-size:56px;font-weight:800;line-height:1;margin:0 0 10px}
+@media(min-width:760px){main{padding-top:48px}#cards{grid-template-columns:repeat(3,1fr)}.card{flex-direction:column;align-items:flex-start;padding:24px}.card img{width:100%;height:280px}.phs{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}#test{max-width:640px}}
+</style>
+</head>
+<body>
+<main>
+<div id="reg" hidden>
+<header><img src="icon.png" width="72" height="72" alt="PAPA SU"><div><h1>Аппарат бойынша обучение</h1></div></header>
+<p>Үш аппараттың видео обзорын көріп, әрқайсысынан тест тапсырасыз.</p>
+<form id="f" novalidate>
+<label>Аты-жөніңіз<input id="name" autocomplete="name" maxlength="60"></label>
+<label>Телефон нөміріңіз<input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 7__ ___ __ __" maxlength="22"></label>
+<p class="err" id="e" role="alert" hidden></p>
+<button class="b">Бастау</button>
+</form></div>
+<div id="list" hidden>
+<header><img src="icon.png" width="72" height="72" alt="PAPA SU"><div><h1>Аппарат бойынша обучение</h1><p class="mute" id="hi"></p></div></header>
+<div id="fin" hidden><b>Обучение аяқталды</b><p>Үш тесттен де өттіңіз. Нәтижеңіз сақталды.</p></div>
+<div id="cards"></div>
+<button class="back" id="out" style="margin-top:20px">Басқа адам болып кіру</button>
+</div>
+<div id="les" hidden>
+<button class="back" id="bk">← Барлық сабақ</button>
+<h1 id="lt"></h1><p class="mute" id="ld"></p>
+<section id="vs"><div class="vid" id="vid"></div><div class="pr"><i id="pb"></i></div><p class="mute" id="pt"></p></section>
+<section><h2>Аппаратпен танысу</h2><div class="phs" id="ph"></div></section>
+<section id="test"><h2>Тест</h2><div id="q"></div></section>
+</div>
+</main>
+<script>
+{
+const URL_='https://script.google.com/macros/s/AKfycbw5cGHLCEZb4_9tZooGr_CRsOBSvvyQWViqXiUdfLDrHtbB_LMjqIyeJFCQM3qVKXtLvw/exec',NEED=.9,PASS=.8;
+const L=[
+{id:'pom',v:'TQkqit-CSIM',t:'Помещение аппараты',d:'Дүкен ішіне қойылады',c:'#2563eb',img:'pom',len:'6 мин',
+ph:[
+ {t:'Алдыңғы беті',f:'p_aldy',p:[[42.5,32,'Монета қабылдағыш','Клиент тиынды осында салады'],[51,31,'Табло','Салынған сумма мен судың литрі шығады'],[58,33,'Розлив пен Пауза','Біреуі суды ағызады, екіншісі тоқтатады'],[50,40,'Озон батырмасы','Клиент бөтелкесін тазалау үшін басады'],[50,60,'Құю орны','5 және 19 литрлік бөтелке сыяды'],[65.5,52,'Құлып','Аппараттың есігі осы жерден ашылады']]},
+ {t:'Есігін ашқанда',f:'p_ashyq',p:[[30,20,'Электр қорабы','Тоқ счётчигі мен автоматтар осында'],[62,27,'Таза су багы','160 литр, тек тазаланған су жиналады'],[67,68,'Фильтрлер','Су алдымен осы колбалардан өтеді'],[58,81,'Су счётчигі','Аппаратқа қанша су кіргенін көрсетеді'],[15,68,'Жылу сақтайтын қабат','Салқында қатырмайды, ыстықта қыздырмайды']]},
+ {t:'Тазалау жүйесі',f:'p_filtr',p:[[52,62,'1-фильтр, 5 микрон','Құм мен ірі кірді ұстайды'],[62,62,'2-фильтр, көмір','Иіс пен дәмді тазалайды'],[71.5,62,'3-фильтр, 1 микрон','Ұсақ кірді ұстайды'],[51,35,'Кірген судың қысымы',''],[68,36,'Жұмыс қысымы',''],[40.5,79,'Су счётчигі','Дүкенмен су ақысын есептесу үшін керек']]},
+ {t:'Есіктің іші',f:'p_esik',p:[[48,26,'Электр қорабы','Қысқа тұйықталу болса, тоқты өзі өшіреді'],[38,52,'Басқару платасының қорабы','Монета, табло және батырмалар осыған қосылған'],[48,84,'Құю орнының арты','Сыртынан жылу сақтайтын материалмен қапталған']]}],
+q:[
+ ['Дүкенге қанша су кеткенін қайдан көреміз?',['Су счётчигінен','Монета қабылдағыштан','Манометрден','Озонатордан'],'2:07','Су счётчигі аппаратқа кірген суды есептейді, дүкенмен сол бойынша есептесесіз.'],
+ ['Тоқ қысқа тұйықталса не болады?',['Аппарат тоқты өзі өшіреді','Озонатор қосылады','Тек табло сөнеді','Су көбірек ағады'],'2:38','Автомат пен температура датчигі тоқты өшіріп, өрттің алдын алады.'],
+ ['Су фильтрлерден қандай ретпен өтеді?',['5 микрон, көмір, 1 микрон, мембрана','Мембрана, көмір, 5 микрон, 1 микрон','1 микрон, 5 микрон, мембрана, көмір','Көмір, мембрана, 1 микрон, 5 микрон'],'3:40','Алдымен ірі кір, сосын көмір, сосын ұсақ кір ұсталады. Мембрана соңында тұрады.'],
+ ['Мембрана не істейді?',['Суды таза су мен лас суға бөледі','Суды жылытады','Судың ақшасын санайды','Суды газдайды'],'3:47','Таза су бакқа барады, лас су сливке кетеді.'],
+ ['Аппаратқа кіретін су лас болса ше?',['Бәрібір тазартып береді','Аппарат жұмыс істемейді','Тек ыстық су керек','Тек бөтелкедегі су керек'],'4:52','Видеода арықтың суы да тазарып шығады деп түсіндірді, өйткені су барлық фильтрден өтеді.'],
+ ['Бакқа қанша литр су сыяды?',['160 литр','60 литр','19 литр','500 литр'],'5:07','Помещение аппаратының багы 160 литр.'],
+ ['Аппараттың биіктігі мен ені қандай?',['180 см және 70 см','120 см және 50 см','220 см және 120 см','150 см және 100 см'],'5:13','Биіктігі 180 см, ені 70 см. Дүкеннен орын таңдағанда осыны өлшейсіз.']]},
+{id:'ulk',v:'yMtur4-ZcEk',t:'Уличный аппарат',d:'Далада бөлек тұрады',c:'#dc2626',img:'ulk',len:'4,5 мин',
+ph:[
+ {t:'Алдыңғы беті',f:'u_aldy',p:[[43,38,'Табло','Сумма мен судың литрі шығады'],[53,34.5,'Қызыл батырма, Пауза','Суды тоқтатады'],[53,42,'Жасыл батырма, Розлив','Суды ағызады'],[62,40,'Монета қабылдағыш','Жаңбырдан қорғайтын қақпағы бар'],[62,30,'Kaspi QR','Клиент телефонмен төлейді'],[47,67,'Құю орны','Бөтелке осында қойылады'],[66,50,'Құлып','Аппараттың есігі осы жерден ашылады']]},
+ {t:'Бүйірінен көрінісі',f:'u_qyr',p:[[62,45,'Корпус','Темірдің ішінде жылу сақтайтын қабат пен жылытқыш бар'],[49.5,38,'Монета қабылдағыштың қақпағы','Жаңбыр суы кірмейді'],[40,65,'Құю орнының есігі','Шаң мен желден қорғайды'],[32.5,89,'Реттелетін аяқтар','Аппаратты тегіс тұрғызу үшін бұралады']]}],
+q:[
+ ['Клиентке жіберер алдында не істейміз?',['Толық тексеріп, 5 литр дұрыс құя ма, өлшейміз','Бірден жібереміз','Тек сыртын сүртеміз','Фильтрлерін алып тастаймыз'],'0:24','Монета қабылдағыш та, 5 литрдің дәлдігі де тексеріледі, сосын ғана қапталады.'],
+ ['Су ағып тұр, клиент тоқтатқысы келеді. Не басады?',['Пауза','Розлив','Озон','Ештеңе баспайды'],'0:42','Розлив суды ағызады, Пауза тоқтатады.'],
+ ['45 градус аязда аппарат неге қатпайды?',['Ішінде жылу сақтайтын қабат пен жылытқыш бар','Суына тұз қосылады','Қыста жұмыс істемейді','Ішіндегі су қайнап тұрады'],'1:18','Жылу сақтайтын қабат пен обогреватель ішіндегі температураны бір қалыпта ұстайды.'],
+ ['Материнская платаға қанша уақыт гарантия береміз?',['1 жыл','1 ай','3 ай','5 жыл'],'2:16','Материнская платаға бір жыл гарантия беріледі.'],
+ ['Мембранадан шыққан лас су қайда кетеді?',['Канализацияға','Бакқа','Клиенттің бөтелкесіне','Қайта фильтрге'],'3:11','Лас су канализацияға ағады, таза су пост-фильтрден өтіп бакқа жиналады.'],
+ ['Озонатор нешеу және қалай қосылады?',['Екеу: бірін клиент қосады, екіншісі бакты өзі тазалайды','Біреу, оны тек иесі қосады','Үшеу, бәрін клиент қосады','Озонатор жоқ'],'3:41','Клиент бөтелкесін батырмамен тазалайды, ал бактың озонаторы автоматты қосылады.'],
+ ['Клиент «қақ немесе тат болмай ма?» деп сұрады. Не дейміз?',['Жоқ: бак нержавейкадан, су қайнамайды, фильтрден өтеді','Иә, ай сайын бак ауыстырасыз','Білмеймін','Тек қыста болады'],'3:52','Нержавейка бак татталмайды. Қақ шайнекте су қайнағанда тұрады, ал мұнда су фильтрден өтеді.']]},
+{id:'nav',v:'7mGX8j9qXns',t:'Навесной аппарат',d:'Алды далада, фильтрі ішкі бөлмеде',c:'#2563eb',img:'nav',len:'6,5 мин',
+ph:[
+ {t:'Екі бөліктен тұрады',f:'n_aldy',p:[[36,8,'Ішкі бөлік','Помещение, подвал не гараж ішінде тұрады'],[31,58,'Фильтрлер','5 микрон, көмір, 1 микрон'],[31,33,'Мембрана','Суды таза мен ласқа бөледі'],[66,40,'Сыртқы бөлік','Көше жағында тұрады'],[78,52,'Табло','Сумма мен литр шығады'],[73,60,'Розлив','Суды ағызады'],[83,60,'Пауза','Суды тоқтатады'],[78,69,'Монета қабылдағыш',''],[62,66,'Құю орны','Бөтелке осында қойылады']]},
+ {t:'Сыртқы бөліктің іші',f:'n_ishi',p:[[20,45,'Жылытқыш','Қыста ішін жылы ұстайды'],[24,75,'Ультракүлгін шам','Суды құяр алдында залалсыздандырады'],[75,22,'Электр қорабы',''],[74,62,'Құю орнының арты','Жылу сақтайтын материалмен қапталған']]},
+ {t:'Электр қорабы',f:'n_tok',p:[[43.5,35,'Тоқ счётчигі','Қанша тоқ жұмсалғанын көрсетеді'],[50,33,'Автоматтар','Қысқа тұйықталса, тоқты өшіреді'],[56.5,40,'Таймер',''],[63,32,'Қуат блогы',''],[70,37,'Розеткалар','']]},
+ {t:'Басқару платасы',f:'n_plata',p:[[50,29,'Материнская плата','Аппараттың миы, барлық бөлігін басқарады'],[49,63,'Монета қабылдағыш',''],[49,82,'Монета қорабы','Түскен тиын осында жиналады']]},
+ {t:'Таза су багы',f:'n_bak',p:[[42,45,'Бак','180 литр, нержавейка'],[52,10,'Панельдің арты','Су деңгейінің датчиктері осыған қосылған']]},
+ {t:'Манометрлер',f:'n_man',p:[[16,30,'Давление исходной воды','Насос беріп тұрған қысым'],[40,30,'Рабочее давление','Жүйенің ішкі қысымы, 4 бардан жоғары болуы керек'],[80,29,'Дисплей','']]},
+ {t:'Су деңгейінің шамдары',f:'n_knop',p:[[41,33,'Высокая позиция','Бак толды, насос тоқтайды'],[41,52,'Средняя позиция','Су осы деңгейге түссе, бак қайта толады'],[41,70,'Низкий уровень','Бакта су аз қалды']]}],
+q:[
+ ['Навесной аппараттың фильтрлері қайда тұрады?',['Помещение ішіндегі бөлігінде','Көшедегі бөлігінде','Фильтрі жоқ','Монета қорабында'],'0:50','Платасы сыртқы бөлікте, ал тазалау жүйесі мен багы ішкі бөлікте.'],
+ ['Оны қайда қоюға болады?',['Аулаға, көше бойына, кез келген қолайлы жерге','Тек дүкеннің ішіне','Тек сауда орталығына','Тек базарға'],'1:04','Дүкенге байланып қалмайсыз: арт жағында тоғы бар помещение, подвал не гараж болса болады.'],
+ ['Навесной аппаратқа қосымша не орнату керек?',['Су счётчигі','Монета қабылдағыш','Материнская плата','Бак'],'1:59','Су счётчигі ішінде жоқ, оны бөлек орнатасыз.'],
+ ['Бактағы су толғанда не болады?',['Датчик насосты өзі тоқтатады','Су төгіледі','Иесі келіп өшіреді','Аппарат бұғатталады'],'2:58','Жоғарғы деңгейде насос тоқтайды, ортасына түскенде қайта қосылады.'],
+ ['Судың бағасын кім қояды?',['Аппараттың иесі, настройкадан','PAPA SU компаниясы','Бағасы өзгермейді','Клиент өзі'],'3:21','Иесі бағаны өзі қояды. Маңайдағы бәсекелестерге қарап белгілеген дұрыс.'],
+ ['Колбадағы фильтрлерді қанша уақытта бір ауыстырған дұрыс?',['3–4 аптада бір','Күн сайын','5 жылда бір','Ешқашан'],'4:39','Бұл судың тазалығына байланысты, бірақ видеода 3–4 аптада бір ауыстыруға кеңес берді.'],
+ ['Рабочее давление қанша болуы керек?',['4 бардан жоғары','1 бардан төмен','Нөл','Маңызы жоқ'],'5:18','4 бардан төмен болса, аппарат дұрыс жұмыс істемейді.'],
+ ['Екі бөліктің арасындағы труба қыста неге қатпайды?',['Сыртында 220 вольтқа қосылатын жылытқыш кабель бар','Ішіндегі су ыстық','Қыста суы төгіледі','Труба темірден жасалған'],'6:01','Кабель трубаны жылы ұстайды, бірақ суды ысытпайды.']]}
+];
+const $=i=>document.getElementById(i),KEY='papasu_obuchenie';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let S={};try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const st=id=>((S.l=S.l||{})[id]=S.l[id]||{seen:'',best:0,tries:0,ok:false,vid:false});
+// --- нәтижені кестеге жіберу; интернет болмаса, келесіде қайталайды
+let busy=false;
+async function flush(){
+  if(busy||!(S.out||[]).length)return;busy=true;
+  try{while(S.out.length){const r=await fetch(URL_,{method:'POST',body:JSON.stringify(S.out[0])});const j=await r.json();if(!j.ok)break;S.out.shift();save()}}catch(e){}
+  busy=false;
+}
+function send(o){(S.out=S.out||[]).push({kind:'obuchenie',name:S.name,phone:S.phone,...o});save();flush()}
+addEventListener('online',flush);
+// --- беттер
+let cur=null,player=null,tick=0;
+function show(){
+  const id=location.hash.slice(1),l=L.find(x=>x.id===id);
+  stop();$('reg').hidden=!!S.phone;$('list').hidden=!S.phone||!!l;$('les').hidden=!S.phone||!l;
+  if(!S.phone)return;scrollTo(0,0);l?lesson(l):list();
+}
+function list(){
+  $('hi').textContent=S.name;$('fin').hidden=!L.every(l=>st(l.id).ok);
+  $('cards').innerHTML=L.map(l=>{const s=st(l.id);return `<button class="card" data-id="${l.id}" style="--c:${l.c}"><img src="ob_${l.img}.webp" alt=""><span><b>${l.t}</b><i>${l.d}</i><em class="${s.ok?'ok':''}">${s.ok?`✓ Өттіңіз: ${s.best}/${l.q.length}`:s.vid?'Тест қалды':`Видео ${l.len} + тест`}</em></span></button>`}).join('');
+  $('cards').querySelectorAll('button').forEach(b=>b.onclick=()=>{location.hash=b.dataset.id});
+}
+function lesson(l){
+  cur=l;$('lt').textContent=l.t;$('ld').textContent=l.d;
+  $('ph').innerHTML=l.ph.map((p,i)=>`<div class="ph" data-i="${i}"><h3>${p.t}</h3><div class="pic"><img src="ob_${p.f}.webp" width="1000" height="1000" loading="lazy" alt="${p.t}">${p.p.map((d,k)=>`<button class="dot" data-k="${k}" style="left:${d[0]}%;top:${d[1]}%" aria-label="${d[2]}"><span>${k+1}</span></button>`).join('')}</div><ol>${p.p.map((d,k)=>`<li data-k="${k}"><span>${k+1}</span><div><b>${d[2]}</b>${d[3]?'. '+d[3]:''}</div></li>`).join('')}</ol></div>`).join('');
+  $('ph').querySelectorAll('.ph').forEach(h=>h.querySelectorAll('[data-k]').forEach(e=>e.onclick=()=>h.querySelectorAll('[data-k]').forEach(x=>x.classList.toggle('on',x.dataset.k===e.dataset.k))));
+  video(l);prog();testStart();
+}
+// --- видео: шын көрілген секундтар ғана саналады
+let yt;
+const api=()=>yt=yt||new Promise((ok,no)=>{if(window.YT&&YT.Player)return ok();window.onYouTubeIframeAPIReady=ok;const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=no;document.head.append(s);setTimeout(no,12000)});
+function stop(){clearInterval(tick);try{player&&player.destroy()}catch(e){}player=null;cur=null}
+function video(l){
+  $('vid').innerHTML='<div></div>';
+  api().then(()=>{if(cur!==l)return;let last=-1;
+    player=new YT.Player($('vid').firstChild,{videoId:l.v,playerVars:{rel:0,playsinline:1},events:{onError:()=>hand(l)}});
+    tick=setInterval(()=>{if(!player||!player.getPlayerState||player.getPlayerState()!==1){last=-1;return}
+      const t=Math.floor(player.getCurrentTime()),D=Math.floor(player.getDuration());if(!D)return;
+      const s=st(l.id),a=s.seen.padEnd(D,'0').slice(0,D).split('');for(let i=last>=0&&t>=last&&t-last<5?last:t;i<=t&&i<D;i++)a[i]='1';last=t;
+      s.seen=a.join('');const was=s.vid;if(a.filter(x=>x==='1').length>=D*NEED)s.vid=true;save();prog();if(!was&&s.vid)testStart();
+    },500)}).catch(()=>{yt=null;if(cur===l)hand(l)});
+}
+function hand(l){ // YouTube беттің ішінде ашылмаса
+  $('vid').innerHTML=`<div style="display:grid;place-content:center;gap:12px;padding:20px;text-align:center;color:#fff">Видео осы жерде ашылмады.<a class="b" href="https://youtu.be/${l.v}" target="_blank" rel="noopener" style="text-decoration:none">YouTube-тен көру</a></div>`;
+  if(!st(l.id).vid&&!$('hb')){const b=document.createElement('button');b.id='hb';b.className='b w';b.textContent='Видеоны толық көрдім';b.onclick=()=>{st(l.id).vid=true;save();b.remove();prog();testStart()};$('vs').append(b)}
+}
+function prog(){
+  const s=st(cur.id),n=s.seen.length,p=s.vid?100:n?Math.min(99,Math.round(s.seen.split('1').length-1)/n/NEED*100|0):0;
+  $('pb').style.width=p+'%';$('pt').textContent=s.vid?'Видео көрілді, тест ашық.':`Видеоны толық көргенде тест ашылады. Көрілгені: ${p}%`;
+}
+const jump=t=>{const [m,s]=t.split(':');$('vid').scrollIntoView({behavior:'smooth',block:'center'});if(player&&player.seekTo){player.seekTo(m*60+ +s,true);player.playVideo()}};
+// --- тест
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function testStart(){
+  const s=st(cur.id),q=$('q');
+  if(!s.vid){q.innerHTML='<p class="mute">Алдымен видеоны толық көріңіз.</p><button class="b" disabled>Тест жабық</button>';return}
+  q.innerHTML=`<p>${s.ok?`Сіз өтіп қойғансыз. Ең жақсы нәтиже: ${s.best}/${cur.q.length}.`:`${cur.q.length} сұрақ. Өту үшін кемінде ${Math.ceil(cur.q.length*PASS)} дұрыс жауап керек.`}</p><button class="b${s.ok?' w':''}">${s.ok?'Қайта тапсыру':'Тестті бастау'}</button>`;
+  q.querySelector('button').onclick=()=>run(mix(cur.q),0,0);
+}
+function run(Q,i,ok){
+  const q=$('q');if(i===Q.length)return done(ok);
+  const [t,opts,at,why]=Q[i],l=cur;
+  q.innerHTML=`<p class="mute">${i+1}-сұрақ, барлығы ${Q.length}</p><h3>${t}</h3>${mix(opts.map((o,k)=>[o,k])).map(([o,k])=>`<button class="o" data-k="${k}">${o}</button>`).join('')}<div id="w" aria-live="polite"></div>`;
+  $('test').scrollIntoView({block:'start'});
+  q.querySelectorAll('.o').forEach(b=>b.onclick=()=>{const good=b.dataset.k==='0';
+    q.querySelectorAll('.o').forEach(x=>{x.disabled=true;if(x.dataset.k==='0')x.classList.add('y')});if(!good)b.classList.add('n');
+    $('w').innerHTML=`<div class="why"><p><b>${good?'Дұрыс.':'Қате.'}</b> ${why}</p>${good?'':`<button>Видеодан қайта көру (${at})</button>`}</div><button class="b">${i+1<Q.length?'Келесі сұрақ':'Нәтижені көру'}</button>`;
+    const j=$('w').querySelector('.why button');if(j)j.onclick=()=>jump(at);
+    const n=$('w').querySelector('.b');n.onclick=()=>{if(cur===l)run(Q,i+1,ok+(good?1:0))};n.focus({preventScroll:true});n.scrollIntoView({block:'nearest'});
+  });
+}
+function done(ok){
+  const s=st(cur.id),n=cur.q.length,pass=ok>=Math.ceil(n*PASS);
+  s.tries++;s.best=Math.max(s.best,ok);if(pass)s.ok=true;save();
+  send({lesson:cur.id,score:ok,total:n,pass,tries:s.tries});
+  const nx=L.find(l=>!st(l.id).ok);
+  $('q').innerHTML=`<p class="big">${ok}/${n}</p><p><b>${pass?'Тесттен өттіңіз.':'Бұл жолы өтпедіңіз.'}</b> ${pass?(nx?'Келесі аппаратқа көшіңіз.':'Үш сабақ та аяқталды.'):`Кемінде ${Math.ceil(n*PASS)} дұрыс жауап керек. Видеоны қайта қарап, тағы тапсырыңыз.`}</p><button class="b">${pass?(nx?'Келесі сабақ: '+nx.t:'Аяқтау'):'Қайта тапсыру'}</button>`;
+  $('q').querySelector('.b').onclick=()=>{if(!pass)run(mix(cur.q),0,0);else location.hash=nx?nx.id:''};
+  $('test').scrollIntoView({block:'start'});
+}
+// --- тіркелу
+$('f').onsubmit=e=>{e.preventDefault();
+  const n=$('name').value.trim().replace(/\s+/g,' ');let p=$('phone').value.replace(/\D/g,'');if(p.length===10)p='7'+p;if(p[0]==='8')p='7'+p.slice(1);
+  const m=n.length<2?'Аты-жөніңізді жазыңыз.':!/^7\d{10}$/.test(p)?'Телефон нөмірі толық емес. Мысалы: 8 701 123 45 67':'';
+  $('e').hidden=!m;$('e').textContent=m;if(m){(n.length<2?$('name'):$('phone')).focus();return}
+  S={name:n,phone:'+'+p,l:{},out:S.out||[]};save();send({lesson:'reg'});show()};
+$('bk').onclick=()=>{location.hash=''};
+$('out').onclick=()=>{if(confirm('Осы телефондағы прогресс өшеді. Басқа адам болып кіресіз бе?')){S={out:S.out||[]};save();$('f').reset();show()}};
+addEventListener('hashchange',show);
+show();flush();
+}
+</script>
+</body>
+</html>
