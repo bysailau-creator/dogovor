@@ -137,9 +137,12 @@ q:[
 ];
 const $=i=>document.getElementById(i),KEY='papasu_obuchenie';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// ?tekseru: видеосыз тест ашылады, ештеңе сақталмайды, кестеге жазылмайды
+const TK=new URLSearchParams(location.search).has('tekseru');
 let S={};try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const st=id=>((S.l=S.l||{})[id]=S.l[id]||{seen:'',best:0,tries:0,ok:false,vid:false});
+if(TK)S={name:'Тексеру',phone:'-'};
+const save=()=>{if(!TK)try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const st=id=>((S.l=S.l||{})[id]=S.l[id]||{seen:'',best:0,tries:0,ok:false,vid:TK});
 // --- нәтижені кестеге жіберу; интернет болмаса, келесіде қайталайды
 let busy=false;
 async function flush(){
@@ -147,7 +150,7 @@ async function flush(){
   try{while(S.out.length){const r=await fetch(URL_,{method:'POST',body:JSON.stringify(S.out[0])});const j=await r.json();if(!j.ok)break;S.out.shift();save()}}catch(e){}
   busy=false;
 }
-function send(o){(S.out=S.out||[]).push({kind:'obuchenie',name:S.name,phone:S.phone,...o});save();flush()}
+function send(o){if(TK)return;(S.out=S.out||[]).push({kind:'obuchenie',name:S.name,phone:S.phone,...o});save();flush()}
 addEventListener('online',flush);
 // --- беттер
 let cur=null,player=null,tick=0;
@@ -193,7 +196,7 @@ function hand(l){ // YouTube беттің ішінде ашылмаса
 }
 function prog(){
   const s=st(cur.id),n=s.seen.length,p=s.vid?100:n?Math.min(99,Math.round(s.seen.split('1').length-1)/n/NEED*100|0):0;
-  $('pb').style.width=p+'%';$('pt').textContent=s.vid?'Видео көрілді, тест ашық.':`Видеоны толық көргенде тест ашылады. Көрілгені: ${p}%`;
+  $('pb').style.width=p+'%';$('pt').textContent=TK?'Тексеру режимі: тест видеосыз ашық, нәтиже кестеге жазылмайды.':s.vid?'Видео көрілді, тест ашық.':`Видеоны толық көргенде тест ашылады. Көрілгені: ${p}%`;
 }
 const jump=t=>{const [m,s]=t.split(':');$('vid').scrollIntoView({behavior:'smooth',block:'center'});if(player&&player.seekTo){player.seekTo(m*60+ +s,true);player.playVideo()}};
 // --- тест
